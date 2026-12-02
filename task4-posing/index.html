@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character Posing Studio — Expressive 3D Poses</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Full-window 3D canvas container -->
+      <div id="viewport"></div>
+
+      <!-- Left Controls Panel -->
+      <aside id="control-panel" aria-label="Posing Controls">
+        <header class="panel-header">
+          <div>
+            <h1>Posing Studio</h1>
+            <p class="subtitle">AnimSchool • Silhouette, Line &amp; Balance</p>
+          </div>
+          <span id="rig-badge" class="badge">Procedural Rig</span>
+        </header>
+
+        <!-- Hero Poses -->
+        <section class="panel-section">
+          <h2>Hero Poses</h2>
+          <div class="pose-grid" id="pose-buttons">
+            <button type="button" class="pose-btn active" data-pose="neutral">Neutral</button>
+            <button type="button" class="pose-btn" data-pose="confident">Confident</button>
+            <button type="button" class="pose-btn" data-pose="fear">Fear</button>
+            <button type="button" class="pose-btn" data-pose="exhausted">Exhausted</button>
+          </div>
+        </section>
+
+        <!-- Push the Pose (3 Body Sections) -->
+        <section class="panel-section">
+          <div class="section-row">
+            <h2>Push the Pose</h2>
+            <button type="button" id="reset-push-btn" class="text-btn">Reset Push</button>
+          </div>
+          <p class="hint-small">Exaggerate each body section independently from neutral.</p>
+
+          <div class="slider-group">
+            <label for="push-top">
+              <span><i class="dot dot-top"></i>Top (Head / Shoulders / Arms)</span>
+              <span id="push-top-val" class="val">0%</span>
+            </label>
+            <input id="push-top" type="range" min="0" max="100" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <label for="push-middle">
+              <span><i class="dot dot-middle"></i>Middle (Spine / Ribcage / Hips)</span>
+              <span id="push-middle-val" class="val">0%</span>
+            </label>
+            <input id="push-middle" type="range" min="0" max="100" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <label for="push-bottom">
+              <span><i class="dot dot-bottom"></i>Bottom (Legs / Feet)</span>
+              <span id="push-bottom-val" class="val">0%</span>
+            </label>
+            <input id="push-bottom" type="range" min="0" max="100" value="0" />
+          </div>
+        </section>
+
+        <!-- Manual Joint Control -->
+        <section class="panel-section">
+          <div class="section-row">
+            <h2>Manual Joint Control</h2>
+            <button type="button" id="deselect-joint-btn" class="text-btn" disabled>Deselect</button>
+          </div>
+          <p class="hint-small">Click any joint in 3D view or pick a bone to rotate.</p>
+
+          <select id="joint-select" aria-label="Select Joint">
+            <option value="">— Click joint in 3D or select —</option>
+          </select>
+
+          <div id="joint-sliders" class="joint-sliders disabled">
+            <div class="axis-row">
+              <label for="joint-rx"><span class="axis-x">X</span> Pitch</label>
+              <input id="joint-rx" type="range" min="-180" max="180" value="0" step="1" disabled />
+              <span id="joint-rx-val" class="val">0°</span>
+            </div>
+            <div class="axis-row">
+              <label for="joint-ry"><span class="axis-y">Y</span> Yaw</label>
+              <input id="joint-ry" type="range" min="-180" max="180" value="0" step="1" disabled />
+              <span id="joint-ry-val" class="val">0°</span>
+            </div>
+            <div class="axis-row">
+              <label for="joint-rz"><span class="axis-z">Z</span> Roll</label>
+              <input id="joint-rz" type="range" min="-180" max="180" value="0" step="1" disabled />
+              <span id="joint-rz-val" class="val">0°</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Toggles -->
+        <section class="panel-section">
+          <h2>Visual Overlays</h2>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Silhouette Mode</span>
+              <input id="toggle-silhouette" type="checkbox" />
+            </label>
+            <label class="toggle-item">
+              <span>Line of Action</span>
+              <input id="toggle-loa" type="checkbox" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Balance &amp; Support</span>
+              <input id="toggle-balance" type="checkbox" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Skeleton View</span>
+              <input id="toggle-skeleton" type="checkbox" />
+            </label>
+            <label class="toggle-item">
+              <span>Ground Grid</span>
+              <input id="toggle-grid" type="checkbox" checked />
+            </label>
+          </div>
+        </section>
+
+        <!-- Camera Presets -->
+        <section class="panel-section">
+          <h2>Camera View</h2>
+          <div class="btn-row-3">
+            <button type="button" class="cam-btn" data-cam="front">Front</button>
+            <button type="button" class="cam-btn" data-cam="side">Side</button>
+            <button type="button" class="cam-btn active" data-cam="threeQuarter">3/4</button>
+          </div>
+        </section>
+
+        <!-- Save / Load / Export -->
+        <section class="panel-section">
+          <h2>Save &amp; Export</h2>
+          <div class="save-row">
+            <input id="pose-name-input" type="text" placeholder="Custom pose name..." maxlength="32" />
+            <button type="button" id="save-pose-btn" class="action-btn">Save pose</button>
+          </div>
+          <div class="save-row">
+            <select id="saved-poses-select" aria-label="Saved Poses">
+              <option value="">No saved poses yet</option>
+            </select>
+            <button type="button" id="load-pose-btn" class="action-btn secondary">Load pose</button>
+          </div>
+          <div class="btn-row-2">
+            <button type="button" id="screenshot-btn" class="action-btn">Screenshot PNG</button>
+            <button type="button" id="export-json-btn" class="action-btn secondary">Export pose JSON</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Top-Right HUD: Emotion Title, Description, Balance, Silhouette Score -->
+      <div id="hud-overlay">
+        <div class="hud-card pose-info-card">
+          <div class="hud-top-row">
+            <span class="hud-kicker">Character Posing Studio</span>
+            <span id="balance-pill" class="status-pill balanced">Balanced</span>
+          </div>
+          <h2 id="hud-emotion">Neutral / T-Pose Reset</h2>
+          <p id="hud-description">
+            Balanced T-pose rest alignment with neutral spine, centered weight, and relaxed expression.
+          </p>
+        </div>
+
+        <div class="hud-card silhouette-card">
+          <div class="hud-top-row">
+            <span class="hud-kicker">Silhouette Readability</span>
+            <span id="sil-rating" class="sil-badge">Clear</span>
+          </div>
+          <div class="sil-score-row">
+            <strong id="sil-score">0%</strong>
+            <span class="sil-sub">bounding box filled</span>
+          </div>
+          <div class="sil-bar-track">
+            <div id="sil-bar-fill" class="sil-bar-fill" style="width: 0%"></div>
+          </div>
+          <p id="sil-hint" class="sil-hint">Analyzing silhouette...</p>
+        </div>
+      </div>
+
+      <!-- Toast notification for saves/exports -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
